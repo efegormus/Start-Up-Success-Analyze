@@ -64,8 +64,7 @@ def build(companies, rounds, investments, acquisitions):
     ].join(first[["funding_round_permalink", "funding_round_type", "funded_at", "raised_amount_usd"]], how="inner")
 
     sold = pd.to_datetime(acquisitions["acquired_at"], errors="coerce")
-    sold = sold.groupby(acquisitions["company_permalink"]).min()
-    sold = pd.to_datetime(pd.Series(df.index, index=df.index).map(sold))
+    sold = sold.groupby(acquisitions["company_permalink"]).min().reindex(df.index)
     already_out = (sold < df["funded_at"]) | df["funding_round_type"].isin(AFTER_IPO)
     df = df[df["funded_at"].dt.year.between(FIRST_YEAR, LAST_YEAR) & ~already_out].copy()
 
